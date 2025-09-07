@@ -19,7 +19,6 @@ const (
 	ColorRed    = "\033[31m"
 	ColorGreen  = "\033[32m"
 	ColorYellow = "\033[33m"
-	ColorBlue   = "\033[34m"
 	ColorPurple = "\033[35m"
 	ColorCyan   = "\033[36m"
 	ColorWhite  = "\033[37m"
@@ -40,9 +39,9 @@ var config = struct {
 	Frontend: ServerConfig{
 		Name:     "Next.js Frontend",
 		URL:      "http://localhost:3000",
-		Dir:      "C:\\Users\\Asus VivobookPro\\Documents\\CODING STUFF\\BYTESIZE - FRONTEND",
+		Dir:      "C:\\Users\\Asus VivobookPro\\Documents\\CODING STUFF\\BYTESIZE - FRONTEND\\bytesize-frontend",
 		Command:  []string{"npm", "run", "dev"},
-		WaitTime: 3 * time.Second,
+		WaitTime: 15 * time.Second,
 	},
 	Backend: ServerConfig{
 		Name:     "Go Backend",
@@ -76,13 +75,16 @@ func printUsage() {
 }
 
 func checkServerStatus(url string) bool {
-	client := &http.Client{Timeout: 3 * time.Second}
-	resp, err := client.Get(url)
-	if err != nil {
-		return false
+	client := &http.Client{Timeout: 6 * time.Second}
+	for i := 0; i < 5; i++ {
+		resp, err := client.Get(url)
+		if err == nil {
+			defer resp.Body.Close()
+			return resp.StatusCode < 500
+		}
+		time.Sleep(500 * time.Millisecond)
 	}
-	defer resp.Body.Close()
-	return resp.StatusCode < 500
+	return false
 }
 
 func printServerInfo() {
